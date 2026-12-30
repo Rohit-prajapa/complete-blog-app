@@ -1,0 +1,183 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <div class="admin-page-title">Dashboard</div>
+    <div class="admin-page-subtitle">Welcome back! Here's what's happening.</div>
+  </div>
+  <a href="{{ url_for('admin.new_post') }}" class="btn btn-primary">
+    <i class="fa fa-plus"></i> New Post
+  </a>
+</div>
+
+<!-- Stats grid -->
+<div class="stats-grid">
+  <div class="stat-card stat-card-1">
+    <div class="stat-icon">📄</div>
+    <div class="stat-value">{{ stats.total_posts }}</div>
+    <div class="stat-label">Total Posts</div>
+  </div>
+  <div class="stat-card stat-card-2">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value">{{ stats.published_posts }}</div>
+    <div class="stat-label">Published</div>
+  </div>
+  <div class="stat-card stat-card-3">
+    <div class="stat-icon">📝</div>
+    <div class="stat-value">{{ stats.draft_posts }}</div>
+    <div class="stat-label">Drafts</div>
+  </div>
+  <div class="stat-card stat-card-4">
+    <div class="stat-icon">👁️</div>
+    <div class="stat-value">{{ stats.total_views | default(0) }}</div>
+    <div class="stat-label">Total Views</div>
+  </div>
+  <div class="stat-card stat-card-5">
+    <div class="stat-icon">💬</div>
+    <div class="stat-value">{{ stats.total_comments }}</div>
+    <div class="stat-label">Comments</div>
+  </div>
+  <div class="stat-card stat-card-6">
+    <div class="stat-icon">📂</div>
+    <div class="stat-value">{{ stats.total_categories }}</div>
+    <div class="stat-label">Categories</div>
+  </div>
+  <div class="stat-card stat-card-7">
+    <div class="stat-icon">🏷️</div>
+    <div class="stat-value">{{ stats.total_tags }}</div>
+    <div class="stat-label">Tags</div>
+  </div>
+</div>
+
+<!-- Two-column dashboard -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+
+  <!-- Recent posts -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h3 style="font-size:1rem;font-weight:700;">Recent Posts</h3>
+      <a href="{{ url_for('admin.posts') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in recent_posts %}
+          <tr>
+            <td class="post-title-cell">
+              <a href="{{ url_for('admin.edit_post', post_id=post.id) }}"
+                 style="color:var(--text);font-weight:600;font-size:.875rem;">
+                {{ post.title | truncate(45) }}
+              </a>
+            </td>
+            <td>
+              {% if post.published %}
+                <span class="badge badge-success">Published</span>
+              {% else %}
+                <span class="badge badge-warning">Draft</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--text-muted);font-size:.8rem;white-space:nowrap;">
+              {{ post.created_at | format_date('%b %d') }}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px;">
+              No posts yet
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Popular posts -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h3 style="font-size:1rem;font-weight:700;">Popular Posts</h3>
+    </div>
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Views</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in popular_posts %}
+          <tr>
+            <td class="post-title-cell">
+              <a href="{{ url_for('blog.post_detail', slug=post.slug) }}"
+                 target="_blank" style="color:var(--text);font-weight:600;font-size:.875rem;">
+                {{ post.title | truncate(45) }}
+              </a>
+            </td>
+            <td style="font-weight:600;color:var(--accent);">
+              {{ post.views }}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="2" style="text-align:center;color:var(--text-muted);padding:24px;">
+              No data yet
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent comments -->
+{% if recent_comments %}
+<div style="margin-top:24px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <h3 style="font-size:1rem;font-weight:700;">Recent Comments</h3>
+    <a href="{{ url_for('admin.comments') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Author</th>
+          <th>Comment</th>
+          <th>Post</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for comment in recent_comments %}
+        <tr>
+          <td style="font-weight:600;white-space:nowrap;">{{ comment.author }}</td>
+          <td style="color:var(--text-muted);font-size:.85rem;">
+            {{ comment.body | truncate(60) }}
+          </td>
+          <td style="font-size:.85rem;">
+            <a href="{{ url_for('blog.post_detail', slug=comment.post.slug) }}"
+               target="_blank">{{ comment.post.title | truncate(30) }}</a>
+          </td>
+          <td style="color:var(--text-muted);font-size:.8rem;white-space:nowrap;">
+            {{ comment.created_at | format_date('%b %d') }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

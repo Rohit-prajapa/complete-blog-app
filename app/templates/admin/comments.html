@@ -1,0 +1,76 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/pagination.html" import pagination %}
+
+{% block title %}Comments{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <div class="admin-page-title">Comments</div>
+    <div class="admin-page-subtitle">{{ comments.total }} comment{{ 's' if comments.total != 1 }}</div>
+  </div>
+</div>
+
+<div class="admin-table-wrapper">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Author</th>
+        <th>Comment</th>
+        <th>Post</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for comment in comments.items %}
+      <tr>
+        <td>
+          <div style="font-weight:600;white-space:nowrap;">{{ comment.author }}</div>
+          <div style="font-size:.78rem;color:var(--text-muted);">{{ comment.email }}</div>
+        </td>
+        <td style="max-width:300px;">
+          <p style="font-size:.875rem;color:var(--text-muted);margin:0;
+                    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;">
+            {{ comment.body }}
+          </p>
+        </td>
+        <td style="font-size:.85rem;">
+          <a href="{{ url_for('blog.post_detail', slug=comment.post.slug) }}" target="_blank">
+            {{ comment.post.title | truncate(35) }}
+          </a>
+        </td>
+        <td style="color:var(--text-muted);font-size:.8rem;white-space:nowrap;">
+          {{ comment.created_at | format_date('%b %d, %Y') }}
+        </td>
+        <td>
+          <form method="POST"
+                action="{{ url_for('admin.delete_comment', comment_id=comment.id) }}"
+                id="del-cmt-{{ comment.id }}" style="display:inline;">
+            {{ csrf_token_input() }}
+            <button type="button"
+                    class="btn btn-danger btn-sm btn-icon"
+                    data-confirm="Delete this comment by {{ comment.author }}?"
+                    data-form-id="del-cmt-{{ comment.id }}"
+                    title="Delete">
+              <i class="fa fa-trash"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5">
+          <div class="empty-state" style="padding:32px;">
+            <div class="empty-state-icon">💬</div>
+            <h3>No comments yet</h3>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ pagination(comments, 'admin.comments') }}
+{% endblock %}

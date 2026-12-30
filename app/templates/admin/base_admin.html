@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-layout">
+
+  <!-- ── Admin Sidebar ─────────────────────────────────────────── -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+    <div class="admin-sidebar-inner">
+
+      <div class="admin-nav-section">
+        <div class="admin-nav-label">Overview</div>
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="admin-nav-link {{ 'active' if request.endpoint == 'admin.dashboard' else '' }}">
+          <span class="nav-icon"><i class="fa fa-chart-line"></i></span> Dashboard
+        </a>
+      </div>
+
+      <div class="admin-nav-section">
+        <div class="admin-nav-label">Content</div>
+        <a href="{{ url_for('admin.posts') }}"
+           class="admin-nav-link {{ 'active' if request.endpoint in ['admin.posts','admin.edit_post'] else '' }}">
+          <span class="nav-icon"><i class="fa fa-file-alt"></i></span> All Posts
+        </a>
+        <a href="{{ url_for('admin.new_post') }}"
+           class="admin-nav-link {{ 'active' if request.endpoint == 'admin.new_post' else '' }}">
+          <span class="nav-icon"><i class="fa fa-plus-circle"></i></span> New Post
+        </a>
+        <a href="{{ url_for('admin.categories') }}"
+           class="admin-nav-link {{ 'active' if request.endpoint == 'admin.categories' else '' }}">
+          <span class="nav-icon"><i class="fa fa-folder"></i></span> Categories
+        </a>
+        <a href="{{ url_for('admin.comments') }}"
+           class="admin-nav-link {{ 'active' if request.endpoint == 'admin.comments' else '' }}">
+          <span class="nav-icon"><i class="fa fa-comments"></i></span> Comments
+        </a>
+      </div>
+
+      <div class="admin-nav-section">
+        <div class="admin-nav-label">Site</div>
+        <a href="{{ url_for('blog.index') }}" class="admin-nav-link">
+          <span class="nav-icon"><i class="fa fa-globe"></i></span> View Blog
+        </a>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Admin Main ─────────────────────────────────────────────── -->
+  <div class="admin-main">
+    <!-- Mobile sidebar toggle -->
+    <button class="btn btn-secondary btn-sm"
+            id="admin-sidebar-toggle"
+            style="display:none;margin-bottom:16px;"
+            aria-label="Toggle sidebar">
+      <i class="fa fa-bars"></i> Menu
+    </button>
+
+    {% block admin_content %}{% endblock %}
+  </div>
+
+</div>
+
+<style>
+  @media (max-width: 1024px) {
+    #admin-sidebar-toggle { display: inline-flex !important; }
+  }
+</style>
+{% endblock %}

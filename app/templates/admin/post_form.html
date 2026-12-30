@@ -1,0 +1,193 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ 'Edit Post' if post else 'New Post' }}{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <div class="admin-page-title">{{ 'Edit Post' if post else 'New Post' }}</div>
+    <div class="admin-page-subtitle">
+      {% if post %}Editing: <em>{{ post.title }}</em>{% else %}Craft a new post with Markdown{% endif %}
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <a href="{{ url_for('admin.posts') }}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> Back
+    </a>
+    {% if post and post.published %}
+      <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" target="_blank" class="btn btn-secondary">
+        <i class="fa fa-eye"></i> View Live
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="POST" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
+
+    <!-- Left column: main content -->
+    <div>
+      <!-- Title -->
+      <div class="form-group">
+        {{ form.title.label(class='form-label') }}
+        {{ form.title(class='form-control', placeholder='Enter a compelling title…',
+                      style='font-size:1.1rem;font-weight:600;') }}
+        {% for err in form.title.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <!-- Summary -->
+      <div class="form-group">
+        {{ form.summary.label(class='form-label') }}
+        {{ form.summary(class='form-control', rows=2,
+                        placeholder='Brief description shown in post cards and search…',
+                        **{'data-maxlen': '400'}) }}
+        {% for err in form.summary.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        <div class="form-hint">Optional. Defaults to first 30 words of content.</div>
+      </div>
+
+      <!-- Markdown editor -->
+      <div class="form-group">
+        <label class="form-label">Content (Markdown)</label>
+
+        <div class="editor-wrapper">
+          <!-- Toolbar -->
+          <div class="editor-toolbar">
+            <button type="button" class="toolbar-btn" data-action="bold"          title="Bold"><b>B</b></button>
+            <button type="button" class="toolbar-btn" data-action="italic"        title="Italic"><i>I</i></button>
+            <button type="button" class="toolbar-btn" data-action="strikethrough" title="Strikethrough"><s>S</s></button>
+            <span class="toolbar-sep"></span>
+            <button type="button" class="toolbar-btn" data-action="h2"            title="Heading 2">H2</button>
+            <button type="button" class="toolbar-btn" data-action="h3"            title="Heading 3">H3</button>
+            <span class="toolbar-sep"></span>
+            <button type="button" class="toolbar-btn" data-action="ul"            title="Bullet list">≡</button>
+            <button type="button" class="toolbar-btn" data-action="ol"            title="Numbered list">1.</button>
+            <button type="button" class="toolbar-btn" data-action="blockquote"    title="Blockquote">"</button>
+            <span class="toolbar-sep"></span>
+            <button type="button" class="toolbar-btn" data-action="link"          title="Link">🔗</button>
+            <button type="button" class="toolbar-btn" data-action="code"          title="Inline code">`</button>
+            <button type="button" class="toolbar-btn" data-action="codeblock"     title="Code block">⌨</button>
+            <button type="button" class="toolbar-btn" data-action="hr"            title="Horizontal rule">—</button>
+          </div>
+
+          <!-- Editor/Preview tabs -->
+          <div class="editor-tabs">
+            <div class="editor-tab active" data-tab="md-editor">✏ Write</div>
+            <div class="editor-tab" data-tab="md-preview">👁 Preview</div>
+          </div>
+
+          <!-- Panes -->
+          <div class="editor-panes">
+            <div class="editor-pane" id="md-editor-pane">
+              {{ form.content(id='md-editor', placeholder='Write your post in Markdown…\n\n## Getting Started\n\nType here and see a live preview in the Preview tab.') }}
+            </div>
+            <div class="editor-pane post-content" id="md-preview"
+                 style="display:none;padding:18px;min-height:380px;overflow-y:auto;
+                        border-left:1px solid var(--border);">
+              <p style="color:var(--text-muted);">Switch to Preview tab to see rendered output…</p>
+            </div>
+          </div>
+        </div>
+
+        {% for err in form.content.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        <div class="form-hint">Supports full Markdown: headings, bold, italic, code blocks, tables, links, images.</div>
+      </div>
+    </div>
+
+    <!-- Right column: metadata -->
+    <div>
+      <!-- Publish card -->
+      <div class="sidebar-widget" style="border:1.5px solid var(--border);">
+        <div class="widget-title"><i class="fa fa-cog text-accent"></i> Publishing</div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <label class="form-check">
+            {{ form.published(class='form-check-input') }}
+            {{ form.published.label(class='form-check-label') }}
+          </label>
+          <label class="form-check">
+            {{ form.featured(class='form-check-input') }}
+            {{ form.featured.label(class='form-check-label') }}
+            <span style="font-size:.75rem;color:var(--text-muted);margin-left:4px;">(Hero slot)</span>
+          </label>
+        </div>
+
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fa fa-save"></i>
+            {{ 'Update Post' if post else 'Create Post' }}
+          </button>
+          {% if post %}
+            <form method="POST" action="{{ url_for('admin.delete_post', post_id=post.id) }}"
+                  id="del-form-main" style="margin:0;">
+              {{ csrf_token_input() }}
+              <button type="button"
+                      class="btn btn-danger w-100"
+                      data-confirm="Permanently delete '{{ post.title }}'?"
+                      data-form-id="del-form-main">
+                <i class="fa fa-trash"></i> Delete Post
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Category & tags -->
+      <div class="sidebar-widget" style="border:1.5px solid var(--border);">
+        <div class="widget-title"><i class="fa fa-layer-group text-accent"></i> Classify</div>
+
+        <div class="form-group">
+          {{ form.category_id.label(class='form-label') }}
+          {{ form.category_id(class='form-control') }}
+          {% for err in form.category_id.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group mb-0">
+          {{ form.tags.label(class='form-label') }}
+          {{ form.tags(class='form-control', placeholder='python, flask, web-dev') }}
+          <div class="form-hint">Comma-separated. New tags are created automatically.</div>
+        </div>
+      </div>
+
+      <!-- Cover image -->
+      <div class="sidebar-widget" style="border:1.5px solid var(--border);">
+        <div class="widget-title"><i class="fa fa-image text-accent"></i> Cover Image</div>
+        <div class="form-group mb-0">
+          {{ form.cover_image(class='form-control', placeholder='https://…') }}
+          <div class="form-hint">Paste any image URL (Unsplash, etc.)</div>
+          {% if post and post.cover_image %}
+            <img src="{{ post.cover_image }}" alt="Cover preview"
+                 style="margin-top:10px;width:100%;height:120px;object-fit:cover;
+                        border-radius:var(--r-sm);" />
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Sync hidden textarea from the visible editor div
+// (editor textarea is already the form field, nothing extra needed)
+// Adjust tab behavior so both panes resize correctly
+document.addEventListener('DOMContentLoaded', () => {
+  const editorPane  = document.getElementById('md-editor-pane');
+  const previewPane = document.getElementById('md-preview');
+  document.querySelectorAll('.editor-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.tab === 'md-preview') {
+        editorPane.style.display  = 'none';
+        previewPane.style.display = 'block';
+      } else {
+        editorPane.style.display  = 'block';
+        previewPane.style.display = 'none';
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

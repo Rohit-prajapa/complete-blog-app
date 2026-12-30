@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+
+  <title>{% block title %}Inkwell{% endblock %} — Inkwell Blog</title>
+  <meta name="description" content="{% block meta_desc %}A modern, beautifully crafted blog.{% endblock %}" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+
+  <!-- Code highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+
+  {% block head %}{% endblock %}
+
+  <!-- Inline theme init to prevent flash -->
+  <script>
+    (function(){
+      const t = localStorage.getItem('inkwell-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Reading progress (post detail only) -->
+  {% block reading_progress %}{% endblock %}
+
+  <!-- ── Navbar ───────────────────────────────────────────────── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <!-- Brand -->
+      <a href="{{ url_for('blog.index') }}" class="navbar-brand">
+        <span class="brand-icon">✒</span>
+        Inkwell
+      </a>
+
+      <!-- Search -->
+      <div class="navbar-search">
+        <span class="search-icon"><i class="fa fa-search"></i></span>
+        <input id="navbar-search-input"
+               type="search"
+               placeholder="Search posts…"
+               autocomplete="off"
+               value="{{ request.args.get('q', '') }}" />
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+
+      <!-- Nav links -->
+      <ul class="navbar-nav" role="list">
+        <li><a href="{{ url_for('blog.index') }}"
+               class="{{ 'active' if request.endpoint == 'blog.index' else '' }}">Home</a></li>
+        <li><a href="{{ url_for('blog.search') }}"
+               class="{{ 'active' if request.endpoint == 'blog.search' else '' }}">Explore</a></li>
+        <li><a href="{{ url_for('admin.dashboard') }}"
+               class="{{ 'active' if request.blueprint == 'admin' else '' }}">
+               <i class="fa fa-cog"></i> Admin</a></li>
+      </ul>
+
+      <!-- Theme toggle -->
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
+
+      <!-- Mobile hamburger -->
+      <button class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Flash messages ───────────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="position:fixed;top:calc(var(--nav-h) + 12px);right:20px;z-index:1500;min-width:280px;max-width:380px;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} shadow" role="alert" data-auto-dismiss>
+            <span>
+              {% if category == 'success' %}<i class="fa fa-check-circle"></i>
+              {% elif category == 'danger' %}<i class="fa fa-exclamation-circle"></i>
+              {% elif category == 'warning' %}<i class="fa fa-exclamation-triangle"></i>
+              {% else %}<i class="fa fa-info-circle"></i>{% endif %}
+            </span>
+            <span style="flex:1">{{ message }}</span>
+            <button class="alert-close" aria-label="Close">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── Main content ─────────────────────────────────────────── -->
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <!-- Brand col -->
+        <div>
+          <a href="{{ url_for('blog.index') }}" class="navbar-brand" style="font-size:1.1rem;">
+            <span class="brand-icon">✒</span> Inkwell
+          </a>
+          <p class="footer-brand-desc">
+            A beautifully crafted blog built with Flask — where words meet design.
+            Share ideas, tell stories, build community.
+          </p>
+        </div>
+        <!-- Explore col -->
+        <div>
+          <div class="footer-heading">Explore</div>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('blog.index') }}">Home</a></li>
+            <li><a href="{{ url_for('blog.search') }}">Search</a></li>
+            {% for cat in (categories | default([])) %}
+              <li><a href="{{ url_for('blog.category', slug=cat.slug) }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <!-- Admin col -->
+        <div>
+          <div class="footer-heading">Manage</div>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.new_post') }}">New Post</a></li>
+            <li><a href="{{ url_for('admin.posts') }}">All Posts</a></li>
+            <li><a href="{{ url_for('admin.categories') }}">Categories</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {{ 2025 }} Inkwell Blog. Built with Flask &amp; ♥</span>
+        <span>Made with Python, SQLite &amp; lots of coffee ☕</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll-to-top -->
+  <button class="scroll-top" aria-label="Scroll to top" title="Back to top">
+    <i class="fa fa-arrow-up"></i>
+  </button>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>⚠️ Confirm Action</h3>
+      <p id="confirm-message">Are you sure you want to do this?</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="document.getElementById('confirm-modal').classList.remove('show')">
+          Cancel
+        </button>
+        <button class="btn btn-danger" id="confirm-ok">Yes, delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

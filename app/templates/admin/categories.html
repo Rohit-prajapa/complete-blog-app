@@ -1,0 +1,96 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <div class="admin-page-title">Categories</div>
+    <div class="admin-page-subtitle">{{ categories | length }} categor{{ 'ies' if categories|length != 1 else 'y' }}</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;">
+
+  <!-- Categories table -->
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Color</th>
+          <th>Name</th>
+          <th>Slug</th>
+          <th>Posts</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td>
+            <div style="width:24px;height:24px;border-radius:50%;background:{{ cat.color }};
+                        box-shadow:0 0 0 2px {{ cat.color }}44;"></div>
+          </td>
+          <td style="font-weight:600;">{{ cat.name }}</td>
+          <td style="color:var(--text-muted);font-size:.82rem;font-family:'JetBrains Mono',monospace;">
+            {{ cat.slug }}
+          </td>
+          <td style="font-weight:600;color:var(--accent);">{{ cat.post_count }}</td>
+          <td>
+            <div class="action-buttons">
+              <a href="{{ url_for('blog.category', slug=cat.slug) }}"
+                 target="_blank" class="btn btn-secondary btn-sm btn-icon" title="View">
+                <i class="fa fa-eye"></i>
+              </a>
+              <form method="POST"
+                    action="{{ url_for('admin.delete_category', cat_id=cat.id) }}"
+                    id="del-cat-{{ cat.id }}" style="display:inline;">
+                {{ csrf_token_input() }}
+                <button type="button"
+                        class="btn btn-danger btn-sm btn-icon"
+                        data-confirm="Delete category '{{ cat.name }}'? Posts will become uncategorised."
+                        data-form-id="del-cat-{{ cat.id }}"
+                        title="Delete">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">
+            No categories yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- New category form -->
+  <div class="sidebar-widget" style="border:1.5px solid var(--border);">
+    <div class="widget-title"><i class="fa fa-plus-circle text-accent"></i> New Category</div>
+    <form method="POST" action="{{ url_for('admin.new_category') }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.name.label(class='form-label') }}
+        {{ form.name(class='form-control', placeholder='e.g. Web Development') }}
+        {% for err in form.name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          {{ form.color(type='color', style='width:44px;height:40px;padding:2px;border-radius:6px;
+                         border:1.5px solid var(--border);cursor:pointer;background:none;') }}
+          <span style="font-size:.85rem;color:var(--text-muted);">Pick a category color</span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="fa fa-plus"></i> Create Category
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

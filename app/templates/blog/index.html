@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "partials/post_card.html" import post_card %}
+{% from "partials/sidebar.html"   import sidebar %}
+{% from "partials/pagination.html" import pagination %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="site-wrapper">
+
+  <!-- ── Featured post hero ──────────────────────────────────── -->
+  {% if featured %}
+  <section class="hero-section" aria-label="Featured post">
+    <a href="{{ url_for('blog.post_detail', slug=featured.slug) }}" class="featured-card">
+      {% if featured.cover_image %}
+        <img src="{{ featured.cover_image }}" alt="{{ featured.title }}" />
+      {% endif %}
+      <div class="featured-content">
+        <div class="featured-badge">
+          <i class="fa fa-star"></i> Featured Post
+        </div>
+        {% if featured.category %}
+          <div style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+                      opacity:.85;margin-bottom:8px;">{{ featured.category.name }}</div>
+        {% endif %}
+        <h1 class="featured-title">{{ featured.title }}</h1>
+        {% if featured.summary %}
+          <p style="font-size:.95rem;opacity:.85;margin-bottom:12px;line-height:1.5;">
+            {{ featured.summary }}
+          </p>
+        {% endif %}
+        <div class="featured-meta">
+          <span><i class="fa fa-calendar"></i> {{ featured.created_at | format_date }}</span>
+          <span><i class="fa fa-clock"></i> {{ featured.read_time }} min read</span>
+          <span><i class="fa fa-eye"></i> {{ featured.views }} views</span>
+        </div>
+      </div>
+    </a>
+  </section>
+  {% endif %}
+
+  <!-- ── Main two-column layout ──────────────────────────────── -->
+  <div class="content-grid">
+    <!-- Posts column -->
+    <section>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <h2 style="font-size:1.2rem;font-weight:700;color:var(--text);">
+          Latest Posts
+          {% if posts.total %}
+            <span style="font-size:.85rem;font-weight:400;color:var(--text-muted);margin-left:8px;">
+              ({{ posts.total }})
+            </span>
+          {% endif %}
+        </h2>
+        <a href="{{ url_for('blog.search') }}" class="btn btn-secondary btn-sm">
+          <i class="fa fa-search"></i> Explore All
+        </a>
+      </div>
+
+      {% if posts.items %}
+        <div class="posts-grid">
+          {% for post in posts.items %}
+            {{ post_card(post) }}
+          {% endfor %}
+        </div>
+
+        {{ pagination(posts, 'blog.index') }}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon">📝</div>
+          <h3>No posts yet</h3>
+          <p>Be the first to write something amazing.</p>
+          <a href="{{ url_for('admin.new_post') }}" class="btn btn-primary mt-16">
+            <i class="fa fa-plus"></i> Create First Post
+          </a>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Sidebar -->
+    {{ sidebar(categories, popular, None) }}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% macro sidebar(categories, popular_posts=None, tags=None) %}
+<aside class="sidebar">
+
+  <!-- Categories widget -->
+  {% if categories %}
+  <div class="sidebar-widget">
+    <div class="widget-title">
+      <i class="fa fa-folder-open text-accent"></i> Categories
+    </div>
+    <ul class="category-list">
+      {% for cat in categories %}
+      <li>
+        <a href="{{ url_for('blog.category', slug=cat.slug) }}">
+          <span class="category-dot" style="background: {{ cat.color }};"></span>
+          {{ cat.name }}
+          <span class="category-count">{{ cat.post_count }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Popular posts widget -->
+  {% if popular_posts %}
+  <div class="sidebar-widget">
+    <div class="widget-title">
+      <i class="fa fa-fire text-accent"></i> Popular Posts
+    </div>
+    {% for post in popular_posts %}
+    <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="popular-post">
+      <span class="popular-post-num">{{ loop.index }}</span>
+      <div class="popular-post-info">
+        <div class="popular-post-title">{{ post.title }}</div>
+        <div class="popular-post-views">
+          <i class="fa fa-eye"></i> {{ post.views }} views &nbsp;·&nbsp;
+          <i class="fa fa-clock"></i> {{ post.read_time }} min
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Tags cloud widget -->
+  {% if tags %}
+  <div class="sidebar-widget">
+    <div class="widget-title">
+      <i class="fa fa-tags text-accent"></i> Tags
+    </div>
+    <div class="tags-cloud">
+      {% for tag in tags %}
+      <a href="{{ url_for('blog.tag', slug=tag.slug) }}" class="tag-pill">
+        #{{ tag.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Newsletter widget (UI only) -->
+  <div class="sidebar-widget">
+    <div class="widget-title"><i class="fa fa-envelope text-accent"></i> Newsletter</div>
+    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px;">
+      Get the best stories delivered to your inbox every week.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <input type="email" class="form-control" placeholder="your@email.com" />
+      <button class="btn btn-primary w-100">Subscribe</button>
+    </div>
+  </div>
+
+</aside>
+{% endmacro %}

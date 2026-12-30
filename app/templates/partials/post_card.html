@@ -1,0 +1,65 @@
+{% macro post_card(post) %}
+<article class="post-card">
+  <!-- Cover image -->
+  <div class="post-card-image">
+    {% if post.cover_image %}
+      <img src="{{ post.cover_image }}" alt="{{ post.title }}" loading="lazy" />
+    {% else %}
+      <div class="post-card-placeholder">
+        {% if post.category %}
+          {{ post.category.name[0] }}
+        {% else %}
+          ✒
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="post-card-body">
+    <!-- Category badge -->
+    {% if post.category %}
+      <a href="{{ url_for('blog.category', slug=post.category.slug) }}"
+         class="post-card-category"
+         style="background: {{ post.category.color }}22; color: {{ post.category.color }};">
+        <span style="width:6px;height:6px;border-radius:50%;background:{{ post.category.color }};display:inline-block;"></span>
+        {{ post.category.name }}
+      </a>
+    {% endif %}
+
+    <!-- Title -->
+    <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="post-card-title">
+      {{ post.title }}
+    </a>
+
+    <!-- Excerpt -->
+    <p class="post-card-excerpt">
+      {% if post.summary %}
+        {{ post.summary }}
+      {% else %}
+        {{ post.content | strip_md | truncate_words(25) }}
+      {% endif %}
+    </p>
+
+    <!-- Footer -->
+    <div class="post-card-footer">
+      <div class="post-card-meta">
+        <span class="meta-item">
+          <i class="fa fa-calendar" style="font-size:.7rem;"></i>
+          {{ post.created_at | format_date('%b %d, %Y') }}
+        </span>
+        <span class="meta-item">
+          <i class="fa fa-clock" style="font-size:.7rem;"></i>
+          {{ post.read_time }} min read
+        </span>
+        <span class="meta-item">
+          <i class="fa fa-eye" style="font-size:.7rem;"></i>
+          {{ post.views }}
+        </span>
+      </div>
+      <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="read-more-btn">
+        Read <i class="fa fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</article>
+{% endmacro %}

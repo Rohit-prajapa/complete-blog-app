@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "partials/post_card.html"  import post_card %}
+{% from "partials/sidebar.html"    import sidebar %}
+{% from "partials/pagination.html" import pagination %}
+
+{% block title %}#{{ tag.name }}{% endblock %}
+
+{% block content %}
+<div class="site-wrapper">
+  <div class="page-banner">
+    <div class="page-banner-label"><i class="fa fa-tag"></i> Tag</div>
+    <h1 class="page-banner-title">#{{ tag.name }}</h1>
+    <p class="page-banner-subtitle">{{ posts.total }} post{{ 's' if posts.total != 1 else '' }} tagged with this</p>
+  </div>
+
+  <div class="content-grid">
+    <section>
+      {% if posts.items %}
+        <div class="posts-grid">
+          {% for post in posts.items %}{{ post_card(post) }}{% endfor %}
+        </div>
+        {{ pagination(posts, 'blog.tag', slug=tag.slug) }}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon">🏷️</div>
+          <h3>No posts with this tag yet</h3>
+        </div>
+      {% endif %}
+    </section>
+    {{ sidebar(categories, None, None) }}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/pagination.html" import pagination %}
+
+{% block title %}Manage Posts{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+  <div>
+    <div class="admin-page-title">Posts</div>
+    <div class="admin-page-subtitle">{{ posts.total }} total post{{ 's' if posts.total != 1 }}</div>
+  </div>
+  <a href="{{ url_for('admin.new_post') }}" class="btn btn-primary">
+    <i class="fa fa-plus"></i> New Post
+  </a>
+</div>
+
+<div class="admin-table-wrapper">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Views</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts.items %}
+      <tr>
+        <td class="post-title-cell">
+          <a href="{{ url_for('admin.edit_post', post_id=post.id) }}" style="color:var(--text);">
+            {{ post.title | truncate(55) }}
+          </a>
+          {% if post.featured %}
+            <span class="badge badge-info" style="vertical-align:middle;margin-left:4px;">
+              <i class="fa fa-star"></i> Featured
+            </span>
+          {% endif %}
+          <small>{{ post.slug }}</small>
+        </td>
+        <td>
+          {% if post.category %}
+            <span style="padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:600;
+                         background:{{ post.category.color }}22;color:{{ post.category.color }};">
+              {{ post.category.name }}
+            </span>
+          {% else %}
+            <span style="color:var(--text-light);font-size:.8rem;">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if post.published %}
+            <span class="badge badge-success"><i class="fa fa-check"></i> Published</span>
+          {% else %}
+            <span class="badge badge-warning"><i class="fa fa-clock"></i> Draft</span>
+          {% endif %}
+        </td>
+        <td style="font-weight:600;color:var(--accent);">{{ post.views }}</td>
+        <td style="color:var(--text-muted);font-size:.8rem;white-space:nowrap;">
+          {{ post.created_at | format_date('%b %d, %Y') }}
+        </td>
+        <td>
+          <div class="action-buttons">
+            <!-- View -->
+            {% if post.published %}
+            <a href="{{ url_for('blog.post_detail', slug=post.slug) }}"
+               target="_blank" class="btn btn-secondary btn-sm btn-icon" title="View">
+              <i class="fa fa-eye"></i>
+            </a>
+            {% endif %}
+            <!-- Edit -->
+            <a href="{{ url_for('admin.edit_post', post_id=post.id) }}"
+               class="btn btn-secondary btn-sm btn-icon" title="Edit">
+              <i class="fa fa-edit"></i>
+            </a>
+            <!-- Toggle publish -->
+            <form method="POST" action="{{ url_for('admin.toggle_publish', post_id=post.id) }}" style="display:inline;">
+              {{ csrf_token_input() }}
+              <button type="submit"
+                      class="btn btn-sm btn-icon {{ 'btn-warning' if post.published else 'btn-success' }}"
+                      style="{{ 'background:#f59e0b;border-color:#f59e0b;color:#fff;' if post.published else '' }}"
+                      title="{{ 'Unpublish' if post.published else 'Publish' }}">
+                <i class="fa {{ 'fa-eye-slash' if post.published else 'fa-upload' }}"></i>
+              </button>
+            </form>
+            <!-- Delete -->
+            <form method="POST" action="{{ url_for('admin.delete_post', post_id=post.id) }}"
+                  id="delete-form-{{ post.id }}" style="display:inline;">
+              {{ csrf_token_input() }}
+              <button type="button"
+                      class="btn btn-danger btn-sm btn-icon"
+                      data-confirm="Delete '{{ post.title }}'? This cannot be undone."
+                      data-form-id="delete-form-{{ post.id }}"
+                      title="Delete">
+                <i class="fa fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6">
+          <div class="empty-state" style="padding:32px;">
+            <div class="empty-state-icon">📝</div>
+            <h3>No posts yet</h3>
+            <a href="{{ url_for('admin.new_post') }}" class="btn btn-primary mt-16">
+              <i class="fa fa-plus"></i> Create Post
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ pagination(posts, 'admin.posts') }}
+
+{% endblock %}

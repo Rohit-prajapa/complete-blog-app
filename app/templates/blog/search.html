@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/post_card.html"  import post_card %}
+{% from "partials/sidebar.html"    import sidebar %}
+{% from "partials/pagination.html" import pagination %}
+
+{% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="site-wrapper">
+  <!-- Search hero -->
+  <div style="padding: 48px 0 36px; border-bottom: 1px solid var(--border); margin-bottom: 40px;">
+    <div class="page-banner-label"><i class="fa fa-search"></i> Search</div>
+    <h1 class="page-banner-title" style="margin-bottom:20px;">
+      {% if query %}Results for "<em>{{ query }}</em>"
+      {% else %}Explore Posts{% endif %}
+    </h1>
+
+    <!-- Big search form -->
+    <form method="GET" action="{{ url_for('blog.search') }}" role="search"
+          style="display:flex;gap:12px;max-width:560px;">
+      {{ search_form.hidden_tag() if search_form.hidden_tag is defined }}
+      <div style="position:relative;flex:1;">
+        <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);
+                     color:var(--text-muted);"><i class="fa fa-search"></i></span>
+        <input type="search" name="q" value="{{ query }}"
+               class="form-control" placeholder="Search posts, topics…"
+               style="padding-left:40px;font-size:1rem;height:48px;"
+               autofocus />
+      </div>
+      <button type="submit" class="btn btn-primary" style="height:48px;padding:0 24px;">
+        Search
+      </button>
+    </form>
+  </div>
+
+  <div class="content-grid">
+    <section>
+      {% if query %}
+        {% if posts and posts.total %}
+          <p style="font-size:.875rem;color:var(--text-muted);margin-bottom:20px;">
+            Found <strong>{{ posts.total }}</strong> result{{ 's' if posts.total != 1 else '' }}
+          </p>
+          <div class="posts-grid">
+            {% for post in posts.items %}{{ post_card(post) }}{% endfor %}
+          </div>
+          {{ pagination(posts, 'blog.search', q=query) }}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h3>No results found</h3>
+            <p>Try different keywords or browse by category.</p>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon">🔎</div>
+          <h3>Start searching</h3>
+          <p>Enter a keyword above to find posts.</p>
+        </div>
+      {% endif %}
+    </section>
+    {{ sidebar(categories, None, None) }}
+  </div>
+</div>
+{% endblock %}
